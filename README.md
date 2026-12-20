@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💳 Správca predplatných
+# Správca predplatných
 
 **Prehľad o tom, za čo, koľko, kedy a čím platíte.**
 
@@ -17,7 +17,7 @@ spočíta mesačné a ročné výdavky a pripomenie platby skôr, ako prídu.
 
 ---
 
-## 🤔 Prečo táto aplikácia?
+## Prečo táto aplikácia?
 
 Netflix, Spotify, posilňovňa, cloud, hry… Predplatné sa ľahko nazbierajú a ešte ľahšie sa na ne zabudne.
 Každé sa platí inokedy, inou kartou a raz mesačne, inokedy ročne. Výsledok? Nikto presne nevie, koľko ho to
@@ -25,24 +25,24 @@ naozaj stojí, a platba za službu, ktorú už nepoužíva, ho prekvapí na výp
 
 Správca predplatných tento problém rieši – stačí raz zadať predplatné a aplikácia sa postará o zvyšok.
 
-## ✨ Funkcie
+## Funkcie
 
-| | Funkcia | Popis |
-|---|---|---|
-| ➕ | **Správa predplatných** | pridanie, úprava a vymazanie (aj klávesom <kbd>Delete</kbd>) |
-| 💰 | **Súčty výdavkov** | ceny sa prepočítajú na mesiac, takže sa dajú sčítať mesačné, štvrťročné aj ročné predplatné |
-| 💳 | **Platobná metóda** | pri každom predplatnom je jasné, či sa platí kartou, cez Revolut, PayPal, Google Pay… |
-| 🔔 | **Pripomienky** | pri spustení upozornenie na platby v najbližších 3 dňoch |
-| 🎨 | **Farebné zvýraznenie** | platby do 3 dní 🟥 červené, do 7 dní 🟨 žlté |
-| ⏸️ | **Pozastavenie** | predplatné sa dá pozastaviť – zostane v zozname, ale nepočíta sa do súčtov |
-| 🔍 | **Vyhľadávanie** | okamžité filtrovanie podľa názvu, kategórie alebo platobnej metódy |
-| 📝 | **Poznámky** | napr. „zdieľané s bratom“ – zobrazia sa po prejdení myšou nad riadkom |
-| 📅 | **Automatické dátumy** | po prebehnutí platby sa dátum sám posunie na ďalšie obdobie |
-| 📤 | **Export do CSV** | celý zoznam sa dá otvoriť v Exceli |
-| 💾 | **Automatické ukladanie** | každá zmena sa hneď uloží, nič sa nestratí |
-| ✅ | **Kontrola vstupov** | chyby sa zobrazia priamo pri políčku s vysvetlením, čo je zle |
+| Funkcia | Popis |
+|---|---|
+| **Správa predplatných** | pridanie, úprava a vymazanie (aj klávesom <kbd>Delete</kbd>) |
+| **Súčty výdavkov** | ceny sa prepočítajú na mesiac, takže sa dajú sčítať mesačné, štvrťročné aj ročné predplatné |
+| **Platobná metóda** | pri každom predplatnom je jasné, či sa platí kartou, cez Revolut, PayPal, Google Pay… |
+| **Pripomienky** | pri spustení upozornenie na platby v najbližších 3 dňoch |
+| **Farebné zvýraznenie** | platby do 3 dní červené, do 7 dní žlté |
+| **Pozastavenie** | predplatné sa dá pozastaviť – zostane v zozname, ale nepočíta sa do súčtov |
+| **Vyhľadávanie** | okamžité filtrovanie podľa názvu, kategórie alebo platobnej metódy |
+| **Poznámky** | napr. „zdieľané s bratom“ – zobrazia sa po prejdení myšou nad riadkom |
+| **Automatické dátumy** | po prebehnutí platby sa dátum sám posunie na ďalšie obdobie |
+| **Export do CSV** | celý zoznam sa dá otvoriť v Exceli |
+| **Automatické ukladanie** | každá zmena sa hneď uloží, nič sa nestratí |
+| **Kontrola vstupov** | chyby sa zobrazia priamo pri políčku s vysvetlením, čo je zle |
 
-## 🧩 Použité komponenty
+## Použité komponenty
 
 | Komponent | Na čo slúži v aplikácii |
 |---|---|
@@ -60,7 +60,7 @@ Správca predplatných tento problém rieši – stačí raz zadať predplatné 
 | `StatusStrip` | stavový riadok s počtom predplatných a výsledkom poslednej akcie |
 | `SaveFileDialog` | výber miesta, kam sa uloží CSV export |
 
-## ⚠️ Ošetrenie vstupov
+## Ošetrenie vstupov
 
 Pred uložením sa kontroluje, či:
 
@@ -72,7 +72,7 @@ Pred uložením sa kontroluje, či:
 Ošetrené sú aj chyby pri práci so súbormi – poškodený súbor s údajmi, chýbajúce práva na zápis alebo neúspešný export
 zobrazia zrozumiteľnú správu namiesto pádu aplikácie. Pred vymazaním sa aplikácia vždy opýta na potvrdenie.
 
-## 📁 Štruktúra projektu
+## Štruktúra projektu
 
 ```
 SpravcaPredplatnych/
@@ -85,7 +85,7 @@ SpravcaPredplatnych/
 
 Údaje sa ukladajú do súboru `%APPDATA%\SpravcaPredplatnych\zoznam-predplatnych.json`.
 
-## 🚀 Spustenie
+## Spustenie
 
 1. Nainštalovať [.NET 11 SDK](https://dotnet.microsoft.com/download).
 2. Naklonovať repozitár:
