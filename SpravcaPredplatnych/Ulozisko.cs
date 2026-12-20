@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace SpravcaPredplatnych;
@@ -35,5 +36,36 @@ public static class Ulozisko
         Directory.CreateDirectory(Priecinok);
         var moznosti = new JsonSerializerOptions { WriteIndented = true };
         File.WriteAllText(CestaSuboru, JsonSerializer.Serialize(zoznam, moznosti));
+    }
+
+    // uloží zoznam do CSV súboru, ktorý sa dá otvoriť v Exceli.
+    // hodnoty sú oddelené bodkočiarkou, pretože slovenský Excel čiarku používa ako desatinný oddeľovač.
+    // súbor sa zapisuje v UTF-8 s označením BOM, aby Excel správne zobrazil diakritiku.
+    public static void ExportujCsv(List<Predplatne> zoznam, string cesta)
+    {
+        var riadky = new List<string>
+        {
+            "Názov;Kategória;Platobná metóda;Cena (€);Obdobie;Mesačne (€);Ďalšia platba;Stav;Poznámka"
+        };
+
+        foreach (Predplatne p in zoznam.OrderBy(p => p.DalsiaPlatba))
+        {
+            string[] hodnoty =
+            {
+                p.Nazov, p.Kategoria, p.PlatobnaMetoda, p.Cena.ToString("0.00"), p.ObdobieText,
+                p.MesacnaCena.ToString("0.00"), p.DalsiaPlatba.ToString("dd.MM.yyyy"),
+                p.Pozastavene ? "pozastavené" : "aktívne", p.Poznamka
+            };
+            riadky.Add(string.Join(";", hodnoty.Select(UpravPreCsv)));
+        }
+
+        File.WriteAllLines(cesta, riadky, new UTF8Encoding(true));
+    }
+
+    // obalí hodnotu úvodzovkami a zdvojí úvodzovky vo vnútri,
+    // aby bodkočiarka alebo nový riadok v poznámke nerozbili stĺpce v Exceli.
+    private static string UpravPreCsv(string hodnota)
+    {
+        return "\"" + hodnota.Replace("\"", "\"\"") + "\"";
     }
 }

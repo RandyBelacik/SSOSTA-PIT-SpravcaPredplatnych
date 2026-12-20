@@ -23,6 +23,9 @@ public class Predplatne
     // voliteľná poznámka, napr. s kým sa predplatné zdieľa alebo dokedy platí zľava.
     public string Poznamka { get; set; } = "";
 
+    // označuje dočasne pozastavené predplatné, ktoré zostáva v zozname, ale nepočíta sa do súčtov ani pripomienok.
+    public bool Pozastavene { get; set; }
+
     // nasledujúce vlastnosti sa dopočítavajú z ostatných údajov, preto sa neukladajú do súboru ([JsonIgnore]).
 
     // prepočíta cenu na jeden mesiac, aby sa dali sčítať predplatné s rôznym obdobím.

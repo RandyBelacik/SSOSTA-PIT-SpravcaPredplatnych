@@ -44,8 +44,13 @@ partial class Form1
         cmbObdobie = new ComboBox();
         lblDatum = new Label();
         dtpDalsiaPlatba = new DateTimePicker();
+        chkPozastavene = new CheckBox();
         lblPoznamka = new Label();
         txtPoznamka = new TextBox();
+        pnlNastroje = new Panel();
+        txtHladat = new TextBox();
+        btnExport = new Button();
+        saveFileDialog = new SaveFileDialog();
         btnPridat = new Button();
         btnUpravit = new Button();
         btnVymazat = new Button();
@@ -78,6 +83,7 @@ partial class Form1
         pnlFormular.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)numCena).BeginInit();
         pnlObsah.SuspendLayout();
+        pnlNastroje.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvPredplatne).BeginInit();
         pnlKarty.SuspendLayout();
         pnlKartaMesacne.SuspendLayout();
@@ -131,6 +137,7 @@ partial class Form1
         pnlFormular.Controls.Add(cmbObdobie);
         pnlFormular.Controls.Add(lblDatum);
         pnlFormular.Controls.Add(dtpDalsiaPlatba);
+        pnlFormular.Controls.Add(chkPozastavene);
         pnlFormular.Controls.Add(lblPoznamka);
         pnlFormular.Controls.Add(txtPoznamka);
         pnlFormular.Controls.Add(btnPridat);
@@ -140,7 +147,7 @@ partial class Form1
         pnlFormular.Dock = DockStyle.Left;
         pnlFormular.Location = new Point(0, 72);
         pnlFormular.Name = "pnlFormular";
-        pnlFormular.Size = new Size(335, 524);
+        pnlFormular.Size = new Size(335, 554);
         pnlFormular.TabIndex = 1;
         //
         // lblNadpisFormulara
@@ -256,24 +263,34 @@ partial class Form1
         dtpDalsiaPlatba.Size = new Size(290, 25);
         dtpDalsiaPlatba.TabIndex = 5;
         //
+        // chkPozastavene
+        //
+        chkPozastavene.AutoSize = true;
+        chkPozastavene.ForeColor = Color.FromArgb(55, 65, 81);
+        chkPozastavene.Location = new Point(20, 332);
+        chkPozastavene.Name = "chkPozastavene";
+        chkPozastavene.TabIndex = 6;
+        chkPozastavene.Text = "Pozastavené (nepočíta sa do súčtov)";
+        chkPozastavene.UseVisualStyleBackColor = true;
+        //
         // lblPoznamka
         //
         lblPoznamka.AutoSize = true;
         lblPoznamka.ForeColor = Color.FromArgb(55, 65, 81);
-        lblPoznamka.Location = new Point(20, 330);
+        lblPoznamka.Location = new Point(20, 362);
         lblPoznamka.Name = "lblPoznamka";
         lblPoznamka.Text = "Poznámka (nepovinné)";
         //
         // txtPoznamka
         //
-        txtPoznamka.Location = new Point(20, 350);
+        txtPoznamka.Location = new Point(20, 382);
         txtPoznamka.MaxLength = 200;
         txtPoznamka.Multiline = true;
         txtPoznamka.Name = "txtPoznamka";
         txtPoznamka.PlaceholderText = "napr. zdieľané s bratom, zľava do marca";
         txtPoznamka.ScrollBars = ScrollBars.Vertical;
         txtPoznamka.Size = new Size(290, 60);
-        txtPoznamka.TabIndex = 6;
+        txtPoznamka.TabIndex = 7;
         //
         // btnPridat
         //
@@ -283,10 +300,10 @@ partial class Form1
         btnPridat.FlatStyle = FlatStyle.Flat;
         btnPridat.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
         btnPridat.ForeColor = Color.White;
-        btnPridat.Location = new Point(20, 428);
+        btnPridat.Location = new Point(20, 458);
         btnPridat.Name = "btnPridat";
         btnPridat.Size = new Size(140, 36);
-        btnPridat.TabIndex = 7;
+        btnPridat.TabIndex = 8;
         btnPridat.Text = "+  Pridať";
         btnPridat.UseVisualStyleBackColor = false;
         btnPridat.Click += btnPridat_Click;
@@ -299,10 +316,10 @@ partial class Form1
         btnUpravit.FlatStyle = FlatStyle.Flat;
         btnUpravit.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
         btnUpravit.ForeColor = Color.White;
-        btnUpravit.Location = new Point(170, 428);
+        btnUpravit.Location = new Point(170, 458);
         btnUpravit.Name = "btnUpravit";
         btnUpravit.Size = new Size(140, 36);
-        btnUpravit.TabIndex = 8;
+        btnUpravit.TabIndex = 9;
         btnUpravit.Text = "Uložiť zmeny";
         btnUpravit.UseVisualStyleBackColor = false;
         btnUpravit.Click += btnUpravit_Click;
@@ -315,10 +332,10 @@ partial class Form1
         btnVymazat.FlatStyle = FlatStyle.Flat;
         btnVymazat.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
         btnVymazat.ForeColor = Color.White;
-        btnVymazat.Location = new Point(20, 472);
+        btnVymazat.Location = new Point(20, 502);
         btnVymazat.Name = "btnVymazat";
         btnVymazat.Size = new Size(140, 36);
-        btnVymazat.TabIndex = 9;
+        btnVymazat.TabIndex = 10;
         btnVymazat.Text = "Vymazať";
         btnVymazat.UseVisualStyleBackColor = false;
         btnVymazat.Click += btnVymazat_Click;
@@ -330,10 +347,10 @@ partial class Form1
         btnVycistit.FlatAppearance.BorderSize = 0;
         btnVycistit.FlatStyle = FlatStyle.Flat;
         btnVycistit.ForeColor = Color.FromArgb(31, 41, 55);
-        btnVycistit.Location = new Point(170, 472);
+        btnVycistit.Location = new Point(170, 502);
         btnVycistit.Name = "btnVycistit";
         btnVycistit.Size = new Size(140, 36);
-        btnVycistit.TabIndex = 10;
+        btnVycistit.TabIndex = 11;
         btnVycistit.Text = "Vyčistiť";
         btnVycistit.UseVisualStyleBackColor = false;
         btnVycistit.Click += btnVycistit_Click;
@@ -341,13 +358,55 @@ partial class Form1
         // pnlObsah
         //
         pnlObsah.Controls.Add(dgvPredplatne);
+        pnlObsah.Controls.Add(pnlNastroje);
         pnlObsah.Controls.Add(pnlKarty);
         pnlObsah.Dock = DockStyle.Fill;
         pnlObsah.Location = new Point(335, 72);
         pnlObsah.Name = "pnlObsah";
         pnlObsah.Padding = new Padding(16);
-        pnlObsah.Size = new Size(765, 524);
+        pnlObsah.Size = new Size(765, 554);
         pnlObsah.TabIndex = 2;
+        //
+        // pnlNastroje
+        //
+        pnlNastroje.Controls.Add(txtHladat);
+        pnlNastroje.Controls.Add(btnExport);
+        pnlNastroje.Dock = DockStyle.Top;
+        pnlNastroje.Location = new Point(16, 112);
+        pnlNastroje.Name = "pnlNastroje";
+        pnlNastroje.Size = new Size(733, 46);
+        pnlNastroje.TabIndex = 1;
+        //
+        // txtHladat
+        //
+        txtHladat.Location = new Point(0, 7);
+        txtHladat.Name = "txtHladat";
+        txtHladat.PlaceholderText = "Hľadať podľa názvu, kategórie alebo platby…";
+        txtHladat.Size = new Size(330, 25);
+        txtHladat.TabIndex = 0;
+        txtHladat.TextChanged += txtHladat_TextChanged;
+        //
+        // btnExport
+        //
+        btnExport.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnExport.BackColor = Color.White;
+        btnExport.Cursor = Cursors.Hand;
+        btnExport.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+        btnExport.FlatStyle = FlatStyle.Flat;
+        btnExport.ForeColor = Color.FromArgb(31, 41, 55);
+        btnExport.Location = new Point(563, 4);
+        btnExport.Name = "btnExport";
+        btnExport.Size = new Size(170, 32);
+        btnExport.TabIndex = 1;
+        btnExport.Text = "Exportovať do CSV";
+        btnExport.UseVisualStyleBackColor = false;
+        btnExport.Click += btnExport_Click;
+        //
+        // saveFileDialog
+        //
+        saveFileDialog.DefaultExt = "csv";
+        saveFileDialog.Filter = "CSV súbor (*.csv)|*.csv";
+        saveFileDialog.Title = "Exportovať zoznam predplatných";
         //
         // pnlKarty
         //
@@ -487,7 +546,8 @@ partial class Form1
         dgvPredplatne.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         dgvPredplatne.Size = new Size(733, 396);
         dgvPredplatne.TabIndex = 1;
-        dgvPredplatne.CellClick += dgvPredplatne_CellClick;
+        dgvPredplatne.SelectionChanged += dgvPredplatne_SelectionChanged;
+        dgvPredplatne.KeyDown += dgvPredplatne_KeyDown;
         //
         // colNazov
         //
@@ -592,19 +652,22 @@ partial class Form1
         toolTip.SetToolTip(btnUpravit, "Uloží zmeny predplatného vybraného v tabuľke.");
         toolTip.SetToolTip(btnVymazat, "Vymaže predplatné vybrané v tabuľke.");
         toolTip.SetToolTip(btnVycistit, "Vyprázdni formulár a zruší výber.");
+        toolTip.SetToolTip(chkPozastavene, "Pozastavené predplatné zostane v zozname, ale nezapočíta sa do súčtov ani pripomienok.");
+        toolTip.SetToolTip(txtHladat, "Tabuľka sa filtruje priebežne počas písania.");
+        toolTip.SetToolTip(btnExport, "Uloží celý zoznam do súboru, ktorý sa dá otvoriť v Exceli.");
         //
         // Form1
         //
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         BackColor = Color.FromArgb(243, 244, 246);
-        ClientSize = new Size(1100, 620);
+        ClientSize = new Size(1100, 650);
         Controls.Add(pnlObsah);
         Controls.Add(pnlFormular);
         Controls.Add(pnlHlavicka);
         Controls.Add(statusStrip);
         Font = new Font("Segoe UI", 9.75F);
-        MinimumSize = new Size(1080, 660);
+        MinimumSize = new Size(1080, 690);
         Name = "Form1";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Správca predplatných";
@@ -617,6 +680,8 @@ partial class Form1
         ((System.ComponentModel.ISupportInitialize)numCena).EndInit();
         pnlObsah.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)dgvPredplatne).EndInit();
+        pnlNastroje.ResumeLayout(false);
+        pnlNastroje.PerformLayout();
         pnlKarty.ResumeLayout(false);
         pnlKartaMesacne.ResumeLayout(false);
         pnlKartaMesacne.PerformLayout();
@@ -680,4 +745,9 @@ partial class Form1
     private ToolStripStatusLabel lblStav;
     private ErrorProvider errorProvider;
     private ToolTip toolTip;
+    private CheckBox chkPozastavene;
+    private Panel pnlNastroje;
+    private TextBox txtHladat;
+    private Button btnExport;
+    private SaveFileDialog saveFileDialog;
 }

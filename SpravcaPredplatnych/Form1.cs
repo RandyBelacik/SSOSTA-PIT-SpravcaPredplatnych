@@ -1,6 +1,6 @@
 namespace SpravcaPredplatnych;
 
-// hlavné okno aplikácie s formulárom vľavo, súhrnnými kartami a tabuľkou vpravo a stavovým riadkom dole.
+// hlavné okno aplikácie s formulárom vľavo, súhrnnými kartami, vyhľadávaním a tabuľkou vpravo a stavovým riadkom dole.
 public partial class Form1 : Form
 {
     // zoznam všetkých predplatných, s ktorým aplikácia pracuje.
@@ -9,12 +9,16 @@ public partial class Form1 : Form
     // predplatné vybrané v tabuľke, pričom null znamená, že nie je vybrané žiadne.
     private Predplatne? vybrane;
 
+    // príznak, že sa práve plní tabuľka, aby sa počas toho ignorovali zmeny výberu riadka.
+    private bool obnovujeSa;
+
     // počet mesiacov pre jednotlivé položky zoznamu "Obdobie" v poradí Mesačne, Štvrťročne, Ročne.
     private readonly int[] obdobiaVMesiacoch = { 1, 3, 12 };
 
-    // farby na zvýraznenie riadkov, ktorých platba sa blíži.
+    // farby na zvýraznenie riadkov, ktorých platba sa blíži, a na pozastavené predplatné.
     private readonly Color farbaDo3Dni = Color.FromArgb(254, 226, 226);
     private readonly Color farbaDo7Dni = Color.FromArgb(254, 243, 199);
+    private readonly Color farbaPozastavene = Color.FromArgb(156, 163, 175);
 
     public Form1()
     {
@@ -49,11 +53,14 @@ public partial class Form1 : Form
         ObnovTabulku();
     }
 
-    // po zobrazení okna upozorní na platby v najbližších 3 dňoch.
+    // po zobrazení okna upozorní na aktívne predplatné, ktoré sa platia v najbližších 3 dňoch.
     // beží až v udalosti Shown, aby sa správa ukázala nad už vykresleným oknom.
     private void Form1_Shown(object? sender, EventArgs e)
     {
-        List<Predplatne> blizke = predplatne.Where(p => p.DniDoPlatby <= 3).OrderBy(p => p.DalsiaPlatba).ToList();
+        List<Predplatne> blizke = predplatne
+            .Where(p => !p.Pozastavene && p.DniDoPlatby <= 3)
+            .OrderBy(p => p.DalsiaPlatba)
+            .ToList();
         if (blizke.Count == 0)
             return;
 
@@ -78,6 +85,7 @@ public partial class Form1 : Form
 
         UlozZmeny();
         ObnovTabulku();
+        VycistiFormular();
         lblStav.Text = $"Predplatné „{nove.Nazov}“ bolo pridané.";
     }
 
@@ -94,10 +102,11 @@ public partial class Form1 : Form
 
         UlozZmeny();
         ObnovTabulku();
+        VycistiFormular();
         lblStav.Text = $"Predplatné „{nazov}“ bolo upravené.";
     }
 
-    // po kliknutí na "Vymazať" a potvrdení v dialógu odstráni vybrané predplatné.
+    // po kliknutí na "Vymazať" (alebo stlačení klávesu Delete v tabuľke) a potvrdení v dialógu odstráni vybrané predplatné.
     // potvrdenie chráni pred nechceným vymazaním omylom.
     private void btnVymazat_Click(object? sender, EventArgs e)
     {
@@ -114,6 +123,7 @@ public partial class Form1 : Form
 
         UlozZmeny();
         ObnovTabulku();
+        VycistiFormular();
         lblStav.Text = $"Predplatné „{nazov}“ bolo vymazané.";
     }
 
@@ -124,13 +134,45 @@ public partial class Form1 : Form
         VycistiFormular();
     }
 
-    // po kliknutí na riadok tabuľky skopíruje údaje predplatného do formulára, aby sa dali upraviť alebo vymazať.
-    private void dgvPredplatne_CellClick(object? sender, DataGridViewCellEventArgs e)
+    // po kliknutí na "Exportovať do CSV" sa otvorí dialóg na výber miesta a celý zoznam sa uloží ako CSV súbor.
+    private void btnExport_Click(object? sender, EventArgs e)
     {
-        // index riadka je -1 pri kliknutí na hlavičku stĺpca, vtedy sa nič nerobí.
-        if (e.RowIndex < 0)
+        if (predplatne.Count == 0)
+        {
+            MessageBox.Show("Zoznam je prázdny, nie je čo exportovať.", "Export",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
-        if (dgvPredplatne.Rows[e.RowIndex].Tag is not Predplatne p)
+        }
+
+        saveFileDialog.FileName = $"predplatne-{DateTime.Today:yyyy-MM-dd}.csv";
+        if (saveFileDialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        try
+        {
+            Ulozisko.ExportujCsv(predplatne, saveFileDialog.FileName);
+            lblStav.Text = $"Zoznam bol exportovaný do súboru {Path.GetFileName(saveFileDialog.FileName)}.";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Export sa nepodaril.\n\n" + ex.Message, "Chyba pri exporte",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    // pri každej zmene textu vo vyhľadávaní sa tabuľka znovu prefiltruje.
+    private void txtHladat_TextChanged(object? sender, EventArgs e)
+    {
+        ObnovTabulku();
+    }
+
+    // pri výbere riadka myšou alebo šípkami skopíruje údaje predplatného do formulára, aby sa dali upraviť alebo vymazať.
+    private void dgvPredplatne_SelectionChanged(object? sender, EventArgs e)
+    {
+        // počas plnenia tabuľky a pri zrušení výberu sa formulár nemení.
+        if (obnovujeSa || dgvPredplatne.SelectedRows.Count == 0)
+            return;
+        if (dgvPredplatne.SelectedRows[0].Tag is not Predplatne p)
             return;
 
         vybrane = p;
@@ -141,11 +183,22 @@ public partial class Form1 : Form
         int index = Array.IndexOf(obdobiaVMesiacoch, p.ObdobieMesiace);
         cmbObdobie.SelectedIndex = index >= 0 ? index : 0;
         dtpDalsiaPlatba.Value = p.DalsiaPlatba;
+        chkPozastavene.Checked = p.Pozastavene;
         txtPoznamka.Text = p.Poznamka;
 
         lblNadpisFormulara.Text = "Úprava predplatného";
         NastavTlacidlaVyberu(true);
         errorProvider.Clear();
+    }
+
+    // po stlačení klávesu Delete v tabuľke vymaže vybrané predplatné rovnako ako tlačidlo "Vymazať".
+    private void dgvPredplatne_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Delete && vybrane != null)
+        {
+            e.Handled = true;
+            btnVymazat_Click(sender, e);
+        }
     }
 
     // skontroluje, či sú všetky povinné políčka vyplnené správne.
@@ -215,6 +268,7 @@ public partial class Form1 : Form
         p.Cena = numCena.Value;
         p.ObdobieMesiace = obdobiaVMesiacoch[cmbObdobie.SelectedIndex];
         p.DalsiaPlatba = dtpDalsiaPlatba.Value.Date;
+        p.Pozastavene = chkPozastavene.Checked;
         p.Poznamka = txtPoznamka.Text.Trim();
     }
 
@@ -232,19 +286,29 @@ public partial class Form1 : Form
         }
     }
 
-    // znovu naplní tabuľku podľa aktuálneho zoznamu po každej zmene.
-    // predplatné sú zoradené podľa dátumu platby a tie, ktorých platba sa blíži, sú farebne zvýraznené.
+    // znovu naplní tabuľku po každej zmene údajov alebo textu vo vyhľadávaní.
+    // zobrazia sa len predplatné, ktoré vyhovujú hľadanému textu, najprv aktívne a potom pozastavené,
+    // vždy zoradené podľa dátumu platby. riadky s blížiacou sa platbou sú farebne zvýraznené.
     private void ObnovTabulku()
     {
+        obnovujeSa = true;
         dgvPredplatne.Rows.Clear();
 
-        foreach (Predplatne p in predplatne.OrderBy(p => p.DalsiaPlatba))
+        string hladany = txtHladat.Text.Trim();
+        List<Predplatne> zobrazene = predplatne
+            .Where(p => VyhovujeHladaniu(p, hladany))
+            .OrderBy(p => p.Pozastavene)
+            .ThenBy(p => p.DalsiaPlatba)
+            .ToList();
+
+        foreach (Predplatne p in zobrazene)
         {
-            string zostava = p.DniDoPlatby == 0 ? "dnes" : p.DniDoPlatby.ToString();
-            int i = dgvPredplatne.Rows.Add(p.Nazov, p.Kategoria, p.PlatobnaMetoda, $"{p.Cena:N2} €",
+            string nazov = p.Pozastavene ? $"{p.Nazov} (pauza)" : p.Nazov;
+            string zostava = p.Pozastavene ? "–" : p.DniDoPlatby == 0 ? "dnes" : p.DniDoPlatby.ToString();
+            int i = dgvPredplatne.Rows.Add(nazov, p.Kategoria, p.PlatobnaMetoda, $"{p.Cena:N2} €",
                 p.ObdobieText, $"{p.MesacnaCena:N2} €", p.DalsiaPlatba.ToString("dd.MM.yyyy"), zostava);
 
-            // uloží predplatné do vlastnosti Tag riadka, aby sa po kliknutí na riadok dalo zistiť, ku ktorému patrí.
+            // uloží predplatné do vlastnosti Tag riadka, aby sa pri výbere riadka dalo zistiť, ku ktorému patrí.
             DataGridViewRow riadok = dgvPredplatne.Rows[i];
             riadok.Tag = p;
 
@@ -255,43 +319,72 @@ public partial class Form1 : Form
                     bunka.ToolTipText = p.Poznamka;
             }
 
-            // zvýrazní platby do 3 dní červenou a platby do 7 dní žltou farbou.
-            if (p.DniDoPlatby <= 3)
+            // pozastavené predplatné sa vypíše sivým textom, aktívne platby do 3 dní červeným a do 7 dní žltým pozadím.
+            if (p.Pozastavene)
+                riadok.DefaultCellStyle.ForeColor = farbaPozastavene;
+            else if (p.DniDoPlatby <= 3)
                 riadok.DefaultCellStyle.BackColor = farbaDo3Dni;
             else if (p.DniDoPlatby <= 7)
                 riadok.DefaultCellStyle.BackColor = farbaDo7Dni;
         }
 
         dgvPredplatne.ClearSelection();
-        VycistiFormular();
+        obnovujeSa = false;
+
         AktualizujKarty();
-        AktualizujStav();
+        AktualizujStav(zobrazene.Count);
     }
 
-    // vypočíta celkovú mesačnú a ročnú sumu a nájde najbližšiu platbu pre súhrnné karty nad tabuľkou.
+    // vráti true, ak sa hľadaný text nachádza v názve, kategórii alebo platobnej metóde (bez ohľadu na veľké písmená).
+    // prázdny hľadaný text vyhovuje každému predplatnému.
+    private static bool VyhovujeHladaniu(Predplatne p, string hladany)
+    {
+        if (hladany == "")
+            return true;
+
+        return p.Nazov.Contains(hladany, StringComparison.CurrentCultureIgnoreCase)
+               || p.Kategoria.Contains(hladany, StringComparison.CurrentCultureIgnoreCase)
+               || p.PlatobnaMetoda.Contains(hladany, StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    // vypočíta celkovú mesačnú a ročnú sumu aktívnych predplatných a nájde najbližšiu platbu pre súhrnné karty.
+    // pozastavené predplatné sa do výpočtu nezahŕňajú, pretože sa za ne momentálne neplatí.
     private void AktualizujKarty()
     {
-        decimal mesacne = predplatne.Sum(p => p.MesacnaCena);
+        List<Predplatne> aktivne = predplatne.Where(p => !p.Pozastavene).ToList();
+
+        decimal mesacne = aktivne.Sum(p => p.MesacnaCena);
         lblMesacneHodnota.Text = $"{mesacne:N2} €";
         lblRocneHodnota.Text = $"{mesacne * 12:N2} €";
 
-        if (predplatne.Count == 0)
+        if (aktivne.Count == 0)
         {
             lblNajblizsiaHodnota.Text = "–";
             return;
         }
 
-        Predplatne najblizsie = predplatne.OrderBy(p => p.DalsiaPlatba).First();
+        Predplatne najblizsie = aktivne.OrderBy(p => p.DalsiaPlatba).First();
         lblNajblizsiaHodnota.Text = $"{najblizsie.Nazov} · {najblizsie.DalsiaPlatba:dd.MM.}";
     }
 
-    // zobrazí v stavovom riadku počet predplatných alebo nápovedu, ak je zoznam prázdny.
-    private void AktualizujStav()
+    // zobrazí v stavovom riadku počet predplatných a pri vyhľadávaní aj to, koľko z nich je zobrazených.
+    private void AktualizujStav(int pocetZobrazenych)
     {
         if (predplatne.Count == 0)
+        {
             lblStav.Text = "Zatiaľ tu nie sú žiadne predplatné. Prvé sa dá pridať pomocou formulára vľavo.";
+            return;
+        }
+
+        int pozastavenych = predplatne.Count(p => p.Pozastavene);
+        string text = $"Predplatné: {predplatne.Count} (aktívne {predplatne.Count - pozastavenych}, pozastavené {pozastavenych}).";
+
+        if (txtHladat.Text.Trim() != "")
+            text += $" Vyhľadávaniu vyhovuje {pocetZobrazenych}.";
         else
-            lblStav.Text = $"Počet predplatných: {predplatne.Count}. Kliknutím na riadok sa predplatné načíta na úpravu.";
+            text += " Kliknutím na riadok sa predplatné načíta na úpravu.";
+
+        lblStav.Text = text;
     }
 
     // vráti formulár do počiatočného stavu, aby bol pripravený na zadanie nového predplatného.
@@ -304,6 +397,7 @@ public partial class Form1 : Form
         numCena.Value = 0;
         cmbObdobie.SelectedIndex = 0;
         dtpDalsiaPlatba.Value = DateTime.Today.AddMonths(1);
+        chkPozastavene.Checked = false;
         txtPoznamka.Clear();
 
         lblNadpisFormulara.Text = "Nové predplatné";
